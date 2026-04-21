@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>lnav Web UI</title>
+    <style>
+        body { font-family: monospace; background: #1e1e1e; color: #d4d4d4; padding: 20px; }
+        #log-container { white-space: pre-wrap; border: 1px solid #444; padding: 10px; height: 80vh; overflow-y: scroll; }
+        .log-line { margin: 0; padding: 2px 0; border-bottom: 1px solid #333; }
+    </style>
+    <script src="/assets/js/lnav-client.js"></script>
+</head>
+<body>
+    <h1>lnav Modern Web Frontend</h1>
+    <div id="log-container">Loading logs...</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const container = document.getElementById('log-container');
+            
+            try {
+                // Execute a SQL query against lnav's internal SQLite engine!
+                // We'll query the 'all_logs' table to get the last 50 log messages.
+                const response = await lnav.command.execute("SELECT log_line, log_body FROM all_logs ORDER BY log_line DESC LIMIT 50;");
+                
+                if (response && response.result) {
+                    container.innerHTML = ''; // Clear loading text
+                    
+                    // The result contains rows of data
+                    response.result.forEach(row => {
+                        const div = document.createElement('div');
+                        div.className = 'log-line';
+                        div.textContent = `${row.log_line} | ${row.log_body}`;
+                        container.appendChild(div);
+                    });
+                }
+            } catch (err) {
+                container.innerHTML = `Error fetching logs: ${err.message}`;
+            }
+        });
+    </script>
+</body>
+</html>
